@@ -4,7 +4,7 @@ Windows PC Security Diagnostic & Installer Prototype
 
 ## Features
 - Local CPU, memory, and disk diagnostics
-- Read-only Windows network and firewall status
+- Read-only Windows network, TCP-state counts, firewall and Microsoft Defender status
 - Windows System and Application event log summaries
 - ALEKOV ZTNA/XDR training functionality
 
@@ -16,9 +16,21 @@ local application in the default web browser.
 
 ## Limitations
 This release is based on the ALEKOV 22-stage project.
-It does not yet include the separately developed ZEROward
-dashboard, Defender module, or a native desktop window.
+It includes a local PC diagnostic dashboard and read-only Defender status.
+It is a browser-based prototype, not a native desktop window. Live ALEPH
+identity, XDR and AI services require their external integration; demo data
+is clearly marked. The diagnostic views do not change Windows settings.
 
 ## Security
 Local diagnostics do not guarantee that the PC is secure.
 External ALEKOV services may remain disconnected.
+
+## Local run (Windows)
+
+```powershell
+cd on-client
+npm.cmd start
+```
+
+Open `http://127.0.0.1:5189/`. In 보호 현황, select 다시 조회 and Windows 상태 조회.
+Use `npm.cmd run demo` only for example data. Stop the server with Ctrl+C.

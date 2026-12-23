@@ -1,4 +1,4 @@
-// Alekov 학생 클라이언트 — 제공 공통 UI.
+// ZEROward Windows 진단 및 ALEPH 연동 클라이언트.
 // 모든 외부·서버 문자열은 textContent로만 표시한다. innerHTML/insertAdjacentHTML 사용 금지.
 // 자동 재시도 없음: 모든 요청은 사용자 동작 또는 최초 1회 로드에서만 일어난다.
 import { normalizeScan, createVulnerabilitiesView } from '/vulnerabilities-view.mjs';
@@ -398,7 +398,7 @@ function renderMode() {
   const badge = $('mode-badge');
   const mode = currentMode();
   badge.dataset.mode = mode;
-  badge.textContent = MODE_LABELS[mode];
+  badge.textContent = mode === 'disconnected' ? '외부 엔진 미연결' : MODE_LABELS[mode];
   $('checked-at').textContent = state.checkedAt ? `확인 시각 ${formatTime(state.checkedAt)}` : '';
   renderStudent('status');
 }
@@ -764,7 +764,8 @@ function renderPcMetric(kind, metric, delta) {
       : `${metric.drive} 여유 공간 ${gib(metric.freeBytes)} GiB`;
   return el('section', { className: 'pc-metric', 'data-state': 'ok' }, [
     el('h3', { text: title }),
-    el('p', { text: reading }),
+    el('p', { className: 'pc-reading', text: reading }),
+    kind !== 'disk' ? el('meter', { className: 'pc-meter', min: 0, max: 100, value: kind === 'cpu' ? metric.percent : metric.usedPercent, 'aria-label': `${title} 사용률` }) : null,
     el('p', { className: 'muted', text: delta || '변화량: 조회 전 또는 비교 기준 변경' }),
     kind === 'memory' ? el('p', { className: 'muted', text: `측정 기준: ${metric.basis}` }) : null,
     el('p', { className: 'muted', text: `출처: ${metric.source} · 측정 시각: ${formatTime(metric.measuredAt)}` }),
@@ -783,7 +784,7 @@ function renderPcStatus() {
   const { data, deltas } = resource;
   setChildren(target,
     data.mode === 'demo' ? stateBox('empty', '예제 데이터(demo)입니다. 아래 값은 실제 로컬 PC 측정값이 아닙니다.')
-      : stateBox(resource.status === 'partial' ? 'error' : 'empty', resource.status === 'partial' ? '일부 항목을 측정하지 못했습니다. 정상 항목은 아래에 표시합니다.' : `조회 성공 · 실제 로컬 PC 측정값 · 조회 시각: ${formatTime(data.measuredAt)}`),
+      : stateBox(resource.status === 'partial' ? 'error' : 'ok', resource.status === 'partial' ? '일부 항목을 측정하지 못했습니다. 정상 항목은 아래에 표시합니다.' : `조회 성공 · 실제 로컬 PC 측정값 · 조회 시각: ${formatTime(data.measuredAt)}`),
     el('div', { className: 'pc-metrics' }, PC_METRIC_KEYS.map(kind => renderPcMetric(kind, data.metrics[kind], deltas[kind]))),
   );
 }
@@ -815,7 +816,7 @@ function renderWindowsSecurity() {
   button.disabled=resource.status==='loading';
   target.setAttribute('aria-busy', String(resource.status === 'loading'));
   if(resource.status==='idle')return setChildren(target,stateBox('empty','조회 전입니다. Windows 설정과 이벤트 로그는 아직 읽지 않았습니다.'));
-  if(resource.status==='loading')return setChildren(target,stateBox('loading','Windows 네트워크·방화벽·이벤트 로그를 읽는 중입니다.'));
+  if(resource.status==='loading')return setChildren(target,stateBox('loading','Windows 네트워크·방화벽·Defender·이벤트 로그를 읽는 중입니다.'));
   if(resource.status==='error')return setChildren(target,
     stateBox('error',`확인 불가 · ${resource.error.code}: ${resource.error.message}`),
     el('p',{className:'muted',text:'Windows 보안 상태를 읽지 못했습니다. 설정을 변경하지 말고 잠시 후 다시 조회해 주세요.'}),
@@ -823,16 +824,24 @@ function renderWindowsSecurity() {
   );
   const d=resource.data, demo=d.mode==='demo';
   const source=row=>[el('p',{className:'muted',text:`출처: ${row.source} · 범위: ${row.scope} · 조회 시각: ${formatTime(row.measuredAt)}`})];
+  const statusLabel=value=>value===true?'활성':value===false?'비활성':'확인 불가';
   const blocks=[
-    securityLine('네트워크',d.network,row=>row.status==='error'?[]:[el('p',{text:`연결된 어댑터 ${row.data.adapters.length}개 · TCP 상태 집계 ${row.data.tcpStates.map(x=>`${x.state} ${x.count}`).join(', ')||'없음'}`}),...row.data.adapters.map(x=>el('p',{className:'muted',text:`${x.name}: ${x.status} · IP ${x.ipConfigured?'설정됨':'확인 불가'} · DNS ${x.dnsConfigured?'설정됨':'확인 불가'} · 게이트웨이 ${x.gatewayConfigured?'설정됨':'확인 불가'}`})),...source(row)]),
+    securityLine('네트워크',d.network,row=>row.status==='error'?[]:[el('p',{text:`연결된 어댑터 ${row.data.adapters.length}개 · TCP 상태 집계 ${row.data.tcpStates===null?'확인 불가':row.data.tcpStates.map(x=>`${x.state} ${x.count}`).join(', ')||'없음'}`}),...row.data.adapters.map(x=>el('p',{className:'muted',text:`${x.name}: ${x.status} · IP ${x.ipConfigured?'설정됨':'확인 불가'} · DNS ${x.dnsConfigured?'설정됨':'확인 불가'} · 게이트웨이 ${x.gatewayConfigured?'설정됨':'확인 불가'}`})),...source(row)]),
     securityLine('Windows 방화벽',d.firewall,row=>row.status==='error'?[]:[...row.data.map(x=>el('p',{text:`${x.profile}: ${x.enabled?'활성':'비활성'} · 기본 인바운드 ${x.defaultInbound} · 아웃바운드 ${x.defaultOutbound}`})),...source(row)]),
+    securityLine('Microsoft Defender',d.defender,row=>[
+      el('p',{text:`바이러스 백신: ${statusLabel(row.data.antivirusEnabled)} · 실시간 보호: ${statusLabel(row.data.realTimeProtectionEnabled)}`}),
+      el('p',{text:`보호 서비스: ${statusLabel(row.data.serviceEnabled)}`}),
+      el('p',{text:`보안 인텔리전스 버전: ${row.data.signatureVersion||'확인 불가'}`}),
+      el('p',{text:`마지막 서명 업데이트: ${row.data.signatureLastUpdated?formatTime(row.data.signatureLastUpdated):'확인 불가'}`}),
+      ...source(row),
+    ]),
     ...['system','application'].map(key=>securityLine(`Windows ${key==='system'?'System':'Application'} 로그`,d.events[key],row=>row.status==='error'?[]:[el('p',{text:`Error(Level 2) ${row.data.errors}건 · Warning(Level 3) ${row.data.warnings}건`}),...source(row)])),
     el('section',{className:'windows-security-block'},[el('h3',{text:'SDP 서버 상태'}),el('p',{text:d.sdp.status==='demo'?'예제 데이터 · 실제 SDP 연결 확인 아님':d.sdp.status==='disconnected'?'SDP 미연결 · 설정되지 않음':'확인 불가 · 어댑터 설정만으로 실제 원격 SDP 응답을 증명할 수 없습니다.'})]),
   ];
-  const hasFailure=[d.network,d.firewall,d.events.system,d.events.application].some(item=>item.status==='error');
+  const hasFailure=[d.network,d.firewall,d.defender,d.events.system,d.events.application].some(item=>item.status==='error');
   setChildren(target,demo?stateBox('empty','예제 데이터(demo)입니다. 실제 Windows 또는 SDP 조회 결과가 아닙니다.'):el('p',{className:'muted',text:'실제 Windows 읽기 전용 조회 결과입니다. 네트워크 구성은 인터넷 접근 성공을 뜻하지 않습니다.'}),...blocks,hasFailure?el('button',{type:'button',className:'btn',text:'Windows 상태 다시 조회',onclick:()=>loadWindowsSecurity()}):null);
 }
-function validWindowsSecurity(d){return isRecord(d)&&d.schema==='alekov.pc.security.v1'&&['local','demo'].includes(d.mode)&&isRecord(d.network)&&isRecord(d.firewall)&&isRecord(d.events)&&isRecord(d.events.system)&&isRecord(d.events.application)&&isRecord(d.sdp);}
+function validWindowsSecurity(d){return isRecord(d)&&d.schema==='alekov.pc.security.v1'&&['local','demo'].includes(d.mode)&&isRecord(d.network)&&isRecord(d.firewall)&&isRecord(d.defender)&&isRecord(d.events)&&isRecord(d.events.system)&&isRecord(d.events.application)&&isRecord(d.sdp);}
 async function loadWindowsSecurity(){const gen=++windowsSecurityGeneration;if(windowsSecurityController)windowsSecurityController.abort();const controller=new AbortController();windowsSecurityController=controller;state.windowsSecurity={status:'loading'};renderWindowsSecurity();try{const result=await request('/api/pc/security-status',{signal:controller.signal,timeoutMs:10000});if(gen!==windowsSecurityGeneration)return;state.windowsSecurity=result.ok&&validWindowsSecurity(result.data)?{status:'ok',data:result.data}:{status:'error',error:result.ok?{code:'WINDOWS_SECURITY_UNVERIFIED',message:'Windows 보안 상태 응답을 확인할 수 없습니다.'}:result.error};}catch{if(gen===windowsSecurityGeneration)state.windowsSecurity={status:'error',error:{code:'WINDOWS_SECURITY_REQUEST_FAILED',message:'Windows 보안 상태를 요청하지 못했습니다.'}};}finally{if(gen===windowsSecurityGeneration){windowsSecurityController=null;renderWindowsSecurity();}}}
 
 function clearWindowsSecurity() {
