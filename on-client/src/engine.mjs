@@ -18,7 +18,13 @@ export function engineMethod(engine, name) {
 export function demoEngine() {
   const identity={user:{id:'practice-user',label:'연습 사용자'},device:{id:'practice-pc',label:'연습 PC',status:'unknown'},session:{id:'practice-session',status:'active'}};
   const apps=[{id:'library',name:'학습 자료실'},{id:'repository',name:'개발 저장소'},{id:'approval',name:'확인할 업무 앱'}];
-  const events=[{id:'event-01',kind:'access',at:'2026-10-12T03:00:00.000Z',appId:'repository',summary:'개발 저장소 접속이 제한됐습니다.',evidence:[{id:'e-01',text:'서버 예제 판정: deny'}],rules:[{id:'rule-01',text:'기기 상태 확인이 필요합니다.'}],state:{access:'denied',session:'active',device:'unknown'},supportedActions:[]}];
+  // Explicit synthetic fixtures for the demo UI; never used by the local or connected engine.
+  const events=[
+    {id:'event-01',kind:'access',at:'2026-10-12T03:00:00.000Z',appId:'repository',summary:'예제 · 개발 저장소 접속이 제한됐습니다.',evidence:[{id:'e-01',text:'서버 예제 판정: deny'}],rules:[{id:'rule-01',text:'기기 상태 확인이 필요합니다.'}],state:{access:'denied',session:'active',device:'unknown'},supportedActions:[]},
+    {id:'demo-xdr-01',kind:'xdr',at:'2026-10-12T03:05:00.000Z',appId:'repository',summary:'예제 XDR · 반복 로그인 실패(Brute Force 의심)',evidence:[{id:'demo-e-01',text:'합성 예제 기록: 반복된 로그인 실패가 분류되었습니다.'}],rules:[{id:'demo-rule-01',text:'예제 규칙: 반복 인증 실패에 대한 검토가 필요합니다.'}],state:{access:'denied',session:'unknown',device:'unknown'},supportedActions:[]},
+    {id:'demo-xdr-02',kind:'xdr',at:'2026-10-12T03:10:00.000Z',appId:'library',summary:'예제 XDR · 웹 입력 이상(Web Injection 의심)',evidence:[{id:'demo-e-02',text:'합성 예제 기록: 웹 입력 이상 징후가 분류되었습니다.'}],rules:[{id:'demo-rule-02',text:'예제 규칙: 입력 검증 및 관련 로그 검토가 필요합니다.'}],state:{access:'unknown',session:'active',device:'unknown'},supportedActions:[]},
+    {id:'demo-xdr-03',kind:'xdr',at:'2026-10-12T03:15:00.000Z',appId:'approval',summary:'예제 XDR · 알려진 취약점(Known CVE) 검토 필요',evidence:[{id:'demo-e-03',text:'합성 예제 기록: 취약점 확인 절차를 보여 주기 위한 경보입니다. 실제 설치 패키지 조회 결과가 아닙니다.'}],rules:[{id:'demo-rule-03',text:'예제 규칙: 패키지 버전과 공개 취약점 정보 대조가 필요합니다.'}],state:{access:'unknown',session:'unknown',device:'unknown'},supportedActions:[]},
+  ];
   return {
     evidenceMode:'demo',
     projectId:'practice-project',

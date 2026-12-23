@@ -66,7 +66,7 @@ h4 { font-size: 0.9rem; margin: 0 0 4px; color: var(--muted); }
 }
 .mode-badge[data-mode="connected"] { background: var(--allow-soft); color: var(--allow); }
 .mode-badge[data-mode="demo"] { background: var(--challenge-soft); color: var(--challenge); }
-.mode-badge[data-mode="disconnected"] { background: var(--deny-soft); color: var(--deny); }
+.mode-badge[data-mode="disconnected"] { background: var(--unknown-soft); color: var(--unknown); }
 
 /* 배치 */
 .layout {
@@ -96,6 +96,9 @@ main:focus { outline: none; }
   background: var(--deny-soft); color: var(--deny); border: 1px solid var(--deny);
 }
 .error-banner ul { margin: 0; padding-left: 18px; }
+.error-banner p { margin: 0; }
+.error-banner p + ul { margin-top: 8px; }
+.error-banner.offline-notice { background: var(--surface); color: var(--muted); border-color: var(--border); }
 
 /* 카드 */
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }

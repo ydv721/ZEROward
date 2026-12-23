@@ -33,4 +33,6 @@ npm.cmd start
 ```
 
 Open `http://127.0.0.1:5189/`. In 보호 현황, select 다시 조회 and Windows 상태 조회.
-Use `npm.cmd run demo` only for example data. Stop the server with Ctrl+C.
+Use `npm.cmd run demo` only for example data. Demo includes permitted/denied/challenge access decisions and synthetic XDR records (Brute Force, Web Injection, Known CVE). They are not real detections. Stop the server with Ctrl+C.
+
+Run `npm.cmd test` in `on-client` for local regression checks. Actual Windows diagnostics must be verified on Windows.

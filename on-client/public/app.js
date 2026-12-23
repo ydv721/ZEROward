@@ -410,10 +410,20 @@ function renderErrors() {
     box.replaceChildren();
     return;
   }
-  const items = [...state.errors].map(([key, message]) =>
+  // Disconnected is an expected local-only state. Keep underlying resource
+  // errors visible in their own cards and collapse repeated connection notices.
+  const offlineKeys = new Set(['me','apps','events','devices','sessions','access']);
+  const disconnected = [...state.errors].filter(([key]) =>
+    offlineKeys.has(key) && state[key]?.error?.code === 'ENGINE_NOT_CONNECTED');
+  const pending = [...state.errors].filter(([key]) =>
+    !disconnected.some(([offlineKey]) => offlineKey === key));
+  const items = pending.map(([key, message]) =>
     el('li', {}, [el('strong', { text: `${RESOURCE_LABELS[key] || key}: ` }), message]),
   );
-  setChildren(box, el('ul', {}, items));
+  box.classList.toggle('offline-notice', disconnected.length > 0 && pending.length === 0);
+  setChildren(box,
+    disconnected.length > 0 ? el('p', {text:'외부 보안 엔진이 연결되지 않았습니다. 내 PC 및 Windows 진단은 독립적으로 사용할 수 있습니다.'}) : null,
+    items.length > 0 ? el('ul', {}, items) : null);
   box.hidden = false;
 }
 
