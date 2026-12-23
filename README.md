@@ -9,6 +9,12 @@ Windows PC Security Diagnostic & Installer Prototype
 - ALEKOV ZTNA/XDR training functionality
 
 ## Windows Installer
+
+The standalone **ZEROward Local** distribution is built separately from the coursework client. It keeps read-only local diagnostics and clearly marked synthetic security demos; no ALEPH vendor or connection modules are included in its installer.
+
+See [Local edition build and distribution instructions](distribution/README.md). Windows installer builds are produced by the Build ZEROward Local Windows installer Actions workflow; a prerelease can be published only after the install/launch/remove smoke test passes.
+
+### Original prototype
 The installer source is available in `installer/`.
 
 The prototype installer packages Node.js and launches the

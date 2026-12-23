@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZEROward Local · Windows 보안 진단</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 이동</a>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark" aria-hidden="true">Z</span><div><strong>ZEROward</strong><span>Local Edition · Windows 보안 진단</span></div></div>
+  <span class="local-label">PC 내부 진단 · 읽기 전용</span>
+</header>
+<div class="layout">
+<nav aria-label="주 메뉴">
+  <div class="menu-label">내 PC</div>
+  <button data-page="overview" aria-current="page">보호 현황</button>
+  <div class="menu-label">보안 기능 데모</div>
+  <button data-page="access">업무 앱 접근 제어</button>
+  <button data-page="records">보안 기록</button>
+  <div class="nav-foot">ZEROward Local 0.1.0</div>
+</nav>
+<main id="main">
+<section id="overview" class="page">
+  <div class="page-header"><div><h1>보호 현황</h1><p>현재 PC의 자원과 Windows 보안 상태를 확인합니다.</p></div><button id="all-refresh" class="primary">전체 다시 조회</button></div>
+  <div class="note">조회는 Windows 설정을 변경하지 않습니다. 진단 결과만으로 PC의 안전 여부를 확정할 수 없습니다.</div>
+  <div class="grid">
+    <section class="panel"><div class="panel-title"><h2>PC 자원</h2><button id="pc-refresh">다시 조회</button></div><div id="pc-result" aria-live="polite" class="result"><p class="muted">조회 전입니다.</p></div></section>
+    <section class="panel"><div class="panel-title"><h2>Windows 보안 상태</h2><button id="security-refresh">다시 조회</button></div><div id="security-result" aria-live="polite" class="result"><p class="muted">조회 전입니다.</p></div></section>
+  </div>
+</section>
+<section id="access" class="page" hidden>
+  <div class="page-header"><div><h1>업무 앱 접근 제어</h1><p>인증 상태에 따른 접근 판정의 동작 예시를 확인합니다.</p></div><span class="demo-label">데모 데이터</span></div>
+  <div class="note demo-note">이 화면은 시뮬레이션입니다. 실제 계정 인증, 정책 서버 연결 또는 업무 앱 접속을 수행하지 않습니다.</div>
+  <div class="grid">
+    <section class="panel"><h2>업무 앱</h2><div id="app-choices" class="choices"></div></section>
+    <section class="panel"><h2>판정 결과</h2><div id="decision" aria-live="polite" class="result"><p class="muted">업무 앱을 선택해 주세요.</p></div></section>
+  </div>
+</section>
+<section id="records" class="page" hidden>
+  <div class="page-header"><div><h1>보안 기록</h1><p>접속 기록과 XDR 경보의 예제 분석 화면입니다.</p></div><span class="demo-label">데모 데이터</span></div>
+  <div class="note demo-note">모든 사건은 합성 예제입니다. 현재 PC에서 탐지한 위협이 아니며 실제 조치가 실행되지 않습니다.</div>
+  <div class="grid records-grid">
+    <section class="panel"><div class="panel-title"><h2>기록 목록</h2><label>종류 <select id="record-filter"><option value="all">전체</option><option value="access">접속</option><option value="xdr">XDR</option></select></label></div><div id="record-list" class="choices"></div></section>
+    <section class="panel"><h2>사건 상세</h2><div id="record-detail" aria-live="polite" class="result"><p class="muted">기록을 선택해 주세요.</p></div></section>
+  </div>
+</section>
+</main>
+</div>
+</body>
+</html>
