@@ -2,6 +2,7 @@
 # This does not copy ALEPH coursework, vendor modules, credentials or settings.
 param([string]$ProjectRoot = (Split-Path -Parent $PSScriptRoot), [string]$IsccExe = '')
 $ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
 $version = '0.1.0'
 $nodeVersion = '24.24.0'
 $nodeArchive = "node-v$nodeVersion-win-x64.zip"
@@ -38,7 +39,10 @@ if ($actualHash -ne $expectedHash) { throw 'Node.js archive SHA-256 mismatch.' }
 Expand-Archive -LiteralPath $archive -DestinationPath $download
 Copy-Item -LiteralPath (Join-Path $nodeRoot 'node.exe') -Destination $runtime
 Copy-Item -LiteralPath (Join-Path $nodeRoot 'LICENSE') -Destination (Join-Path $runtime 'NODE-LICENSE.txt')
-if ((& (Join-Path $runtime 'node.exe') -p 'process.platform + " " + process.arch + " " + process.version') -ne "win32 x64 v$nodeVersion") { throw 'Unexpected runtime platform or version.' }
+$node = Join-Path $runtime 'node.exe'
+if ((& $node -p process.platform) -ne 'win32' -or
+    (& $node -p process.arch) -ne 'x64' -or
+    (& $node --version) -ne "v$nodeVersion") { throw 'Unexpected runtime platform or version.' }
 
 # Explicit file allowlist; no recursive checkout or user directories in the distribution.
 $copy = @{
